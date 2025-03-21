@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<shape
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval"
+    android:useLevel="false">
+    <!-- 内部填充颜色 -->
+    <solid
+        android:color="@color/white"/>
+    <!-- 圆环大小 颜色-->
+    <stroke
+        android:width="4dp"
+        android:color="#CC242424"/>
+    <corners android:radius="360dp"/>
+    <padding android:bottom="8dp" android:left="8dp"
+             android:right="8dp" android:top="8dp"/>
+    <size android:width="15dp" android:height="15dp"/>
+</shape>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resource>
+    <!-- F1  pid 0x0140  vid 0x2BDF -->
+    <usb-device
+        product-id="320"
+        vendor-id="11231" />
+
+    <!-- F2旧版 pid 0x0101  vid 0x2BDF -->
+    <usb-device
+        product-id="257"
+        vendor-id="11231" />
+
+    <!-- F2新版/F23/F0  pid 0x0102  vid 0x2BDF -->
+    <usb-device
+        product-id="258"
+        vendor-id="11231" />
+
+    <!-- YN F0  pid 0x0102  vid 0x20AF -->
+    <usb-device
+        product-id="258"
+        vendor-id="8367" />
+</resource>

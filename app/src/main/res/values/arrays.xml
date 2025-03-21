@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="spinnerArr">
+        <item>0无效果</item>
+        <item>1亮度[-1.0, 1.0]</item>
+        <item>2色度[0.0, 1.0]</item>
+        <item>3饱和度[-1.0, 1.0]</item>
+        <item>4对比度[-1.0, 1.0]</item>
+        <item>5锐度[0.0, 1.0]</item>
+        <item>6膨胀1.0，2.0，3.0，4.0</item>
+        <item>7美白[0.0, 1.0]</item>
+        <item>8红润[0.0, 1.0]</item>
+        <item>9磨皮[0.0, 1.0]</item>
+        <item>10发射率[0.0, 1.0]，间距0.01</item>
+        <item>11距离[0.0, 15.0]M</item>
+        <item>12单位 0 摄氏度 1 华氏度 2开尔文</item>
+    </string-array>
+</resources>

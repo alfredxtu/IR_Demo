@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">F2ModuleSDKDemo</string>
+    <string name="Edit">编辑</string>
+
+    <string name="conncet">已连接</string>
+    <string name="disconncet">未连接</string>
+</resources>

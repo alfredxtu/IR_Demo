@@ -1,0 +1,4 @@
+rootProject.name = "F2ModuleSDKDemo"
+include ':app'
+
+//include ':local_module:analyzer'
