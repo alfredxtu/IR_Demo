@@ -32,6 +32,8 @@ import com.hik.viewer.ui.colorful.ColorfulMoveView
 import com.hik.viewer.ui.colorful.RGBHelper
 import com.hikmicro.analyzer.sdk.Analyzer
 import com.hikmicro.analyzer.sdk.bean.PaletteBean
+import com.hikvision.f2module.Const.thermometryBasic4Temp
+import com.hikvision.f2module.Const.thermometryRegionExperts4Temp
 import com.hikvision.f2module.model.FrameSizeInfoFactory
 import com.hikvision.f2module.utils.ArrayHelper
 import com.hikvision.f2module.utils.BitmapTool.saveByteArray
@@ -264,6 +266,35 @@ class UsbPreviewManager(
                 Log.d(TAG, "invoke:getRawDataStart ${it.getRawDataStart()}  getRawDataEnd ${it.getRawDataEnd()}")
                 byteArrRawData=byteArray.copyOfRange(it.getRawDataStart(),it.getRawDataEnd())
             }
+
+            if (Const.moduleConfig.f2ModuleVideoCodingType== Const.F2_MODULE_VIDEO_CODING_TYPE_8){
+                val tempYuvInfo = IFR_INFO.USB_THERMAL_STREAM_TEMP_YUV()
+                JStructUtil.bufferToBean(tempYuvInfo, thermalHeader)
+                tempYuvInfo.ifrRealtimeTmOutcomeUploadInfo.apply {
+                    onTempCallback.invoke(fMinTmp, fAvrTmp, fMaxTmp)
+                }
+
+                val privateInfo = ThermalPrivateInfoHelper.getPrivateInfo(
+                    tempYuvInfo.ifrRealtimeTmOutcomeUploadInfo,
+                    thermometryBasic4Temp.enableCenterTem,
+                    thermometryBasic4Temp.enableHighTem,
+                    thermometryBasic4Temp.enableLowTem,
+                    thermometryRegionExperts4Temp,
+                    true,
+                    0,
+                    "80",
+                    "80",
+                    0,
+                    0,
+                    Const.moduleConfig.moduleType,
+                    testR
+                )
+
+                thermalHeader =JStructUtil.beanToBuffer(privateInfo)?:ByteArray(0)
+
+                updateFrameData(testR,testM==0,yuv,thermalHeader, PaletteBean(),byteArrRawData)
+                return
+            }
             val privateInfo:HCUSBCameraSDKBy.THERMAL_PRIVATE_INFO
             if (it.isOfflineHeader){
                 val tempYuvInfo = IFR_INFO.USB_THERMAL_STREAM_TEMP_YUV_OFFLINE_LITE()
@@ -300,6 +331,9 @@ class UsbPreviewManager(
 
         updateFrameData(testR,testM==0,yuv,thermalHeader,paletteBean,byteArrRawData)
     }
+
+
+
 
     private fun stopTimer() {
         scheduledExecutorService?.shutdownNow()

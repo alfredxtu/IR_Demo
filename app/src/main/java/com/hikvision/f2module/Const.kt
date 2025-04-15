@@ -62,6 +62,9 @@ object Const {
     const val F2_MODULE_VIDEO_CODING_TYPE_8_SIZE = 201248
     const val F23_MODULE_VIDEO_CODING_TYPE_8_SIZE = 447008
 
+
+    const val F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32 = 176672
+
     //截断的码流8
     const val F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_CUT = 102944
 
@@ -276,6 +279,7 @@ object Const {
     }
 
     fun setF2Param(buildDate:Int){
+        Log.d(TAG, "setF2Param:buildDate  $buildDate")
         when{
             buildDate<=20221121->{
                 moduleConfig=ModuleConfig(
@@ -325,6 +329,21 @@ object Const {
                 )
 
             }
+           /* buildDate==20240306->{
+                moduleConfig=ModuleConfig(
+                    modulePreviewSize=F2_MODULE_PREVIEW_SIZE,
+                    modulePreviewSDKSize=F2_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
+                    modulePreviewRawdataSize=F2_MODULE_PREVIEW_RAWDATA_SIZE,
+
+                    f2ModuleFrameRate = F2_MODULE_FRAMERATE_25,
+                    f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_8,
+                    f2ModuleVideoCodingTypeSize = F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32,
+                    moduleIsImproveFirmware=false,
+                    moduleStatusInitializedFromHead=false,
+                    isStreamingNew=false,
+                    moduleType = ModuleType.F2ModuleType.F2,
+                )
+            }*/
             else->{
                 moduleConfig=ModuleConfig(
                     modulePreviewSize=F2_MODULE_PREVIEW_SIZE,
