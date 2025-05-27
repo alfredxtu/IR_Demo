@@ -310,7 +310,7 @@ class UsbPreviewManager(
                 privateInfo.temp_Info.GlobalInfo.apply {
                     Log.d(TAG, "invoke:fAvrTmp $avrTmp,fMaxTmp $maxTmp fMinTmp $minTmp")
                     onTempCallback.invoke(minTmp, avrTmp, maxTmp)
-                    paletteBean=buildPaletteBean(byteArrYuvAppendData,maxTmp, minTmp)
+                    paletteBean=buildPaletteBean(ByteArray(2048),25.61f, 24.31f)
                 }
 
                 val thermalPrivateInfo = ThermalPrivateInfoHelper.getThermalPrivateInfo(
@@ -328,6 +328,7 @@ class UsbPreviewManager(
         }
 
         Log.e(TAG, "yuvYUY2ToNV12: testR=$testR  $testM")
+
 
         updateFrameData(testR,testM==0,yuv,thermalHeader,paletteBean,byteArrRawData)
     }
@@ -439,7 +440,7 @@ class UsbPreviewManager(
                 yData,//yData
                 yDataOut,//yDataScaled
                 tsr_rate,
-                byteArrRawData,
+                ByteArray(0),
                 width_in,
                 height_in,
                 paletteBean,

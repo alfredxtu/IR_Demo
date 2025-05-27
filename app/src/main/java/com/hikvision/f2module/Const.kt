@@ -60,7 +60,7 @@ object Const {
 
     //码流8
     const val F2_MODULE_VIDEO_CODING_TYPE_8_SIZE = 201248
-    const val F23_MODULE_VIDEO_CODING_TYPE_8_SIZE = 447008
+    const val F23_MODULE_VIDEO_CODING_TYPE_8_SIZE = 391712
 
 
     const val F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32 = 176672
@@ -260,7 +260,23 @@ object Const {
                 )
 
             }
+
             else->{
+                moduleConfig=ModuleConfig(
+                    modulePreviewSize=F23_MODULE_PREVIEW_SIZE,
+                    modulePreviewSDKSize=F23_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
+                    modulePreviewRawdataSize=F23_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
+
+                    f2ModuleFrameRate = F2_MODULE_FRAMERATE_50,
+                    f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_8,
+                    f2ModuleVideoCodingTypeSize = F23_MODULE_VIDEO_CODING_TYPE_8_SIZE,
+                    moduleIsImproveFirmware=true,
+                    moduleStatusInitializedFromHead=true,
+                    isStreamingNew=true,
+                    moduleType = ModuleType.F2ModuleType.F23,
+                )
+            }
+            /*else->{
                 moduleConfig=ModuleConfig(
                     modulePreviewSize=F23_MODULE_PREVIEW_SIZE,
                     modulePreviewSDKSize=F23_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
@@ -274,7 +290,7 @@ object Const {
                     isStreamingNew=true,
                     moduleType = ModuleType.F2ModuleType.F23,
                 )
-            }
+            }*/
         }
     }
 

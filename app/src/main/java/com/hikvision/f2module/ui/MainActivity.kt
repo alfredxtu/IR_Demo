@@ -104,7 +104,9 @@ class MainActivity : AppCompatActivity() {
      * 视频流数据的梳理，预览画面的更新，
      * 抓图，录像，温度回调，打挡片回调
      */
-    private lateinit var usbPreviewManager: UsbPreviewManager
+    private val usbPreviewManager: UsbPreviewManager by lazy {
+        UsbPreviewManager(this)
+    }
 
     /**
      * 可见光管理类，此功能与SDK无关，可通过自己的方式实现
@@ -1773,10 +1775,6 @@ class MainActivity : AppCompatActivity() {
 
 
     private fun initUsbPreviewManager(){
-
-        //初始化预览管理类
-        usbPreviewManager = UsbPreviewManager(this)
-
 
         //初始化并设置回调函数
         usbPreviewManager.init(

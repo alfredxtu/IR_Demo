@@ -1,5 +1,6 @@
 package com.hikvision.f2module.model
 
+import com.hikvision.f2module.Const
 import com.hikvision.f2module.Const.F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_CUT
 import com.hikvision.f2module.Const.F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32
 
@@ -17,7 +18,7 @@ class FrameSizeInfoCodeType8(
             F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_CUT->{
                 return 98308
             }
-            F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32->{
+            Const.F23_MODULE_VIDEO_CODING_TYPE_8_SIZE ,F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32->{
                 return width*height*3/2
             }
             else->{
@@ -32,7 +33,7 @@ class FrameSizeInfoCodeType8(
             F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_CUT->{
                 return getHeadSize()
             }
-            F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32->{
+            Const.F23_MODULE_VIDEO_CODING_TYPE_8_SIZE,F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32->{
                 return getRawDataEnd()
             }
             else->{
