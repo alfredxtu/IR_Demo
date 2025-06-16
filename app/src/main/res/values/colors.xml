@@ -8,4 +8,12 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="viewer_primary_color">#1075E4</color>
+    <color name="agc_label_tr_bg">#00000000</color>
+    <color name="agc_label_text">@color/white</color>
+
+    <color name="agc_bjbk_bg">@color/black</color>
+    <color name="agc_qjbk_bg">@color/white</color>
+    <color name="agc_bj_full_bg">@color/black</color>
+
+    <color name="agc_tmp_bg">#00000000</color>
 </resources>

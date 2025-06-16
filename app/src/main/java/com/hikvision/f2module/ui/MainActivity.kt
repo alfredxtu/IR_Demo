@@ -59,6 +59,7 @@ import com.hikvision.f2module.UpgradeDialog
 import com.hikvision.f2module.UsbPreviewManager
 import com.hikvision.f2module.UsbPreviewManager.Companion
 import com.hikvision.f2module.VisibleLightManager
+import com.hikvision.f2module.agc.AgcControllerView
 import com.hikvision.f2module.databinding.ActivityMainBinding
 import com.hikvision.f2module.region.BatDrawView
 import com.hikvision.f2module.region.RegionShowLayout
@@ -69,6 +70,7 @@ import com.hikvision.f2module.utils.PointHelper
 import com.hikvision.f2module.utils.RegionExpertHelper
 import com.hikvision.f2module.utils.SResult
 import com.hikvision.f2module.utils.TempHelper
+import com.hikvision.f2module.utils.TmpAccuracyHelper
 import com.louisgeek.jstructlib.StructException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,9 +85,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.Random
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+import kotlin.div
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.text.toInt
+import kotlin.times
 
 
 class MainActivity : AppCompatActivity() {
@@ -280,6 +288,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        binding.agc.setOnStatusChangedListener(null)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
 
     }
 
@@ -351,6 +364,71 @@ class MainActivity : AppCompatActivity() {
                 is SResult.Success->{
                     imageEnhancementBean=it.data.imageEnhancement
                     getImageEnhancement()
+
+                    val upper = imageEnhancementBean.wideTemperatureUp / 10f - 100
+                    val lower = imageEnhancementBean.wideTemperatureDown / 10f - 100
+
+                    Log.d(TAG, "AGC温度恢复3：保存UP $upper")
+                    Log.d(TAG, "AGC温度恢复3：保存DOWN $lower")
+
+                    //模式恢复
+                    var agcModeX = 0
+                    //binding.firMenuView.setAgc(imageEnhancement.wideTemperatureEnable)
+                    if (imageEnhancementBean.wideTemperatureEnable) {
+                        val defMode = AgcControllerView.MODE_MANUAL_BOTH
+// 2024-6-12 注释        val mode = SPTool.getInt(AGC_MODE, defMode)
+                        var wideTemperatureWork = imageEnhancementBean.wideTemperatureWork
+                        when (wideTemperatureWork) {
+//                            AgcControllerView.MODE_AUTO -> {
+                            //不需要
+//                                agcModeX = 1 //AGCModeAuto
+//                            }
+                            AgcControllerView.MODE_MANUAL_BOTH -> {
+                                agcModeX = 2//AGCModeManual
+                                binding.agc.setUpperAgcTemp(upper)
+                                binding.agc.setLowerAgcTemp(lower)
+                            }
+
+                            AgcControllerView.MODE_MANUAL_UPPER -> {
+                                agcModeX = 4//AGCModeDownLimitAuto
+                                val lowerCompat = if (upper - lower >= 2f) {
+                                    lower
+                                } else {
+                                    lower - 2
+                                }
+                                binding.agc.setUpperAgcTemp(upper)
+                                binding.agc.setLowerAgcTemp(lowerCompat)
+                            }
+
+                            AgcControllerView.MODE_MANUAL_LOWER -> {
+                                agcModeX = 3//AGCModeUpLimitAuto
+                                val upperCompat = if (upper - lower >= 2f) {
+                                    upper
+                                } else {
+                                    lower + 2
+                                }
+                                binding.agc.setUpperAgcTemp(upperCompat)
+                                binding.agc.setLowerAgcTemp(lower)
+                            }
+
+                            else -> {
+                                //默认双向手动
+                                agcModeX = 2//AGCModeManual
+                                binding.agc.setUpperAgcTemp(upper)
+                                binding.agc.setLowerAgcTemp(lower)
+                                //over!!!
+                                wideTemperatureWork = defMode
+                            }
+                        }
+                        binding.agc.setMode(wideTemperatureWork, false)
+                    } else {
+                        agcModeX = 1 //AGCModeAuto
+                        binding.agc.setUpperAgcTemp(upper)
+                        binding.agc.setLowerAgcTemp(lower)
+                        binding.agc.setMode(AgcControllerView.MODE_AUTO, false)
+                    }
+                    //
+                    usbPreviewManager.setAgcModeAndWideTemp(agcModeX, upper, lower)
                 }
                 is SResult.Error->{
 
@@ -675,6 +753,8 @@ class MainActivity : AppCompatActivity() {
             }
 
         }
+
+        initAgc()
 
 
 
@@ -1002,6 +1082,127 @@ class MainActivity : AppCompatActivity() {
             ToastTool.show(this, "testM切到${usbPreviewManager.testM}")
         }
 
+
+    }
+
+    //单任务线程池（旧版AGC专用）
+    private var agcTaskThread: ScheduledExecutorService? = null
+    private fun startHalfManualAgcTask() {
+        stopHalfManualAgcTask()
+        //
+        if (agcTaskThread == null) {
+            agcTaskThread = Executors.newSingleThreadScheduledExecutor()
+        }
+        agcTaskThread?.scheduleAtFixedRate(
+            {
+                //
+                usbModuleViewModel.setImageEnhancementEx(usbModuleViewModel.imageEnhancementEx)
+            }, 0, 2000, TimeUnit.MILLISECONDS
+        )
+    }
+
+    private fun stopHalfManualAgcTask() {
+        Log.d(TAG, "isShutdown: ${agcTaskThread?.isShutdown}")
+        if (agcTaskThread != null && !agcTaskThread?.isShutdown!!) {
+            agcTaskThread?.shutdownNow()
+            agcTaskThread = null
+        }
+    }
+
+
+    private fun initAgc(){
+        binding.agc.setOnStatusChangedListener { mode, manual, maxTemp, minTemp, upperTemp, lowerTemp ->
+            Log.d(TAG, "setOnStatusChangedListener mode: $mode manual: $manual")
+            Log.d(TAG, "setOnStatusChangedListener maxTemp: $maxTemp   minTemp: $minTemp")
+            Log.d(TAG, "setOnStatusChangedListener upperTemp: $upperTemp   lowerTemp: $lowerTemp")
+            stopHalfManualAgcTask()
+            var agcType=""
+            var agcModeX = 0
+            //恢复手动AGC温度上下限
+            when (mode) {
+                //自动AGC
+                AgcControllerView.MODE_AUTO -> {
+                    agcType="Auto"
+                    agcModeX = 1//AGCModeAuto
+                    //false 时候 wideTemperatureWork、wideTemperatureUp、wideTemperatureDown 的值会被忽略
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureEnable =
+                        false
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureWork = 0
+                    usbModuleViewModel.setImageEnhancementEx(usbModuleViewModel.imageEnhancementEx)
+                }
+                //全手动AGC
+                AgcControllerView.MODE_MANUAL_BOTH -> {
+                    agcType="Manual"
+                    agcModeX = 2//AGCModeManual
+                    //温宽工作模式: 1-温宽模式上下限均配置 2-温宽模式只配置上限  3-温宽模式只配置下限
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.apply {
+                        wideTemperatureEnable = true
+                        wideTemperatureWork = 1
+                        wideTemperatureDown = ((lowerTemp + 100) * 10).toInt()
+                        wideTemperatureUp = ((upperTemp + 100) * 10).toInt()
+                    }
+                    usbModuleViewModel.setImageEnhancementEx(usbModuleViewModel.imageEnhancementEx)
+                    Log.d(TAG, "AGC lower: $lowerTemp")
+                    Log.d(TAG, "AGC upper: $upperTemp")
+                }
+                //高温手动，低温自动
+                AgcControllerView.MODE_MANUAL_UPPER -> {
+                    agcType="LowerLimit"
+                    agcModeX = 4//AGCModeDownLimitAuto
+                    Log.d(TAG, "MODE_MANUAL_UPPER : MODE_MANUAL_UPPER")
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureEnable =
+                        true
+                    //温宽工作模式: 1-温宽模式上下限均配置 2-温宽模式只配置上限  3-温宽模式只配置下限
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureWork = 2
+                    val upperTemp = binding.agc.getUpperAgcTemp()
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureUp =
+                        ((upperTemp + 100) * 10).toInt()
+                    if (!Const.moduleConfig.moduleIsImproveFirmware) {
+                        //兼容旧固件
+                        val lowerTemp = binding.agc.getMinEnvTemp()
+                        usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureDown =
+                            ((lowerTemp + 100) * 10).toInt()
+                        //启动定时器--内部执行 setImageEnhancement
+                        startHalfManualAgcTask()
+                    } else {
+                        stopHalfManualAgcTask()//可以不要
+                        usbModuleViewModel.setImageEnhancementEx(usbModuleViewModel.imageEnhancementEx)
+                    }
+                }
+                //低温手动，高温自动
+                AgcControllerView.MODE_MANUAL_LOWER -> {
+                    agcType="UpperLimit"
+                    agcModeX = 3//AGCModeUpLimitAuto
+                    Log.d(TAG, "MODE_MANUAL_LOWER : MODE_MANUAL_LOWER")
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureEnable =
+                        true
+                    //温宽工作模式: 1-温宽模式上下限均配置 2-温宽模式只配置上限  3-温宽模式只配置下限
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureWork = 3
+                    val lowerTemp = binding.agc.getLowerAgcTemp()
+                    usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureDown =
+                        ((lowerTemp + 100) * 10).toInt()
+                    if (!Const.moduleConfig.moduleIsImproveFirmware) {
+                        //兼容旧固件
+                        val upperTemp = binding.agc.getMaxEnvTemp()
+                        usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureUp =
+                            ((upperTemp + 100) * 10).toInt()
+                        //启动定时器--内部执行 setImageEnhancement
+                        startHalfManualAgcTask()
+                    } else {
+                        stopHalfManualAgcTask()//可以不要
+                        usbModuleViewModel.setImageEnhancementEx(usbModuleViewModel.imageEnhancementEx)
+                    }
+                }
+            }
+
+            //
+            val upper =
+                1.0F * usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureUp / 10 - 100
+            val lower =
+                1.0F * usbModuleViewModel.imageEnhancementEx.imageEnhancement.wideTemperatureDown / 10 - 100
+            usbPreviewManager.setAgcModeAndWideTemp(agcModeX, upper, lower)
+
+        }
 
     }
 
@@ -1784,6 +1985,19 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     val temps = String.format("min: %f   cen: %f   max: %f", min, cen, max)
                     binding.temp.text = temps
+                    val maxTempChar = TmpAccuracyHelper.getAccuracyChar(max, 0, Const.moduleConfig.moduleType)
+                    val minTempChar =TmpAccuracyHelper.getAccuracyChar(min, 0, Const.moduleConfig.moduleType)
+
+                    Log.d(TAG, "initUsbPreviewManager:agc  $max $min  $maxTempChar  $minTempChar ")
+                    binding.agc.setEnvTemp(
+                        max,
+                        min,
+                        maxTempChar,
+                        minTempChar,
+                        usbModuleViewModel.thermometryBasic.temperatureUnit,
+                        0,
+                        Const.moduleConfig.moduleType
+                    )
                 }
             },
             onAdjustCallback = {

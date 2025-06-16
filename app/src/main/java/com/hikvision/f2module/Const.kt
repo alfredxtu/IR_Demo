@@ -216,7 +216,7 @@ object Const {
             modulePreviewRawdataSize=F0_MODULE_PREVIEW_SDK_SIZE,
 
             f2ModuleFrameRate = F2_MODULE_FRAMERATE_25,
-            //是新固件，采用完整码流8
+
             f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_12,
             f2ModuleVideoCodingTypeSize = F0_MODULE_VIDEO_CODING_TYPE_12_SIZE,
             moduleIsImproveFirmware=true,

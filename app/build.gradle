@@ -36,6 +36,35 @@ android {
         viewBinding = true
         dataBinding = true
     }
+
+    packagingOptions {
+        // 选择第一个匹配的文件，忽略后续重复项
+        pickFirst 'lib/arm64-v8a/libColorAlarm_PcProc.so'
+        pickFirst 'lib/arm64-v8a/libMTlib.so'
+        pickFirst 'lib/arm64-v8a/libOffline_Pic.so'
+        pickFirst 'lib/arm64-v8a/libacnn_v2.3.4.so'
+        pickFirst 'lib/arm64-v8a/libc++_shared.so'
+        pickFirst 'lib/arm64-v8a/libexif.so'
+        pickFirst 'lib/arm64-v8a/libifrgisp.so'
+        pickFirst 'lib/arm64-v8a/libjpeg.so'
+        pickFirst 'lib/arm64-v8a/libtsr_v2.0.0.so'
+        pickFirst 'lib/arm64-v8a/libtvf.so'
+        pickFirst 'lib/arm64-v8a/libz.so'
+        pickFirst 'lib/arm64-v8a/liblog.so'
+
+        pickFirst 'lib/armeabi-v7a/libColorAlarm_PcProc.so'
+        pickFirst 'lib/armeabi-v7a/libMTlib.so'
+        pickFirst 'lib/armeabi-v7a/libOffline_Pic.so'
+        pickFirst 'lib/armeabi-v7a/libacnn_v2.3.4.so'
+        pickFirst 'lib/armeabi-v7a/libc++_shared.so'
+        pickFirst 'lib/armeabi-v7a/libexif.so'
+        pickFirst 'lib/armeabi-v7a/libifrgisp.so'
+        pickFirst 'lib/armeabi-v7a/libjpeg.so'
+        pickFirst 'lib/armeabi-v7a/libtsr_v2.0.0.so'
+        pickFirst 'lib/armeabi-v7a/libtvf.so'
+        pickFirst 'lib/armeabi-v7a/libz.so'
+        pickFirst 'lib/armeabi-v7a/liblog.so'
+    }
 }
 
 dependencies {

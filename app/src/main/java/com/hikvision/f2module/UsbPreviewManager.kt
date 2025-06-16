@@ -262,7 +262,7 @@ class UsbPreviewManager(
             thermalHeader=byteArray.copyOfRange(0,it.getHeadSize())
             Log.d(TAG, "invoke:getRawAppendStart ${it.getRawAppendStart()}  getRawAppendEnd ${it.getRawAppendEnd()}")
             if (Const.moduleConfig.isSupportPaletteColorModule()){
-                byteArrYuvAppendData=byteArray.copyOfRange(it.getRawAppendStart(),it.getRawAppendEnd())
+                byteArrYuvAppendData=byteArray.copyOfRange(it.getYuvAppendStart(),it.getYuvAppendEnd())
                 Log.d(TAG, "invoke:getRawDataStart ${it.getRawDataStart()}  getRawDataEnd ${it.getRawDataEnd()}")
                 byteArrRawData=byteArray.copyOfRange(it.getRawDataStart(),it.getRawDataEnd())
             }
@@ -308,9 +308,10 @@ class UsbPreviewManager(
                 privateInfo = HCUSBCameraSDKBy.THERMAL_PRIVATE_INFO()
                 JStructUtil.bufferToBean(privateInfo, thermalHeader)
                 privateInfo.temp_Info.GlobalInfo.apply {
-                    Log.d(TAG, "invoke:fAvrTmp $avrTmp,fMaxTmp $maxTmp fMinTmp $minTmp")
+                    Log.d(TAG, "invoke:fAvrTmp $avrTmp,fMaxTmp $maxTmp fMinTmp $minTmp ")
+                    Log.d(TAG, "dealF2FrameInfo:byteArrYuvAppendData  ${byteArrYuvAppendData.size}")
                     onTempCallback.invoke(minTmp, avrTmp, maxTmp)
-                    paletteBean=buildPaletteBean(ByteArray(2048),25.61f, 24.31f)
+                    paletteBean=buildPaletteBean(byteArrYuvAppendData,maxTmp, minTmp)
                 }
 
                 val thermalPrivateInfo = ThermalPrivateInfoHelper.getThermalPrivateInfo(
@@ -440,7 +441,7 @@ class UsbPreviewManager(
                 yData,//yData
                 yDataOut,//yDataScaled
                 tsr_rate,
-                ByteArray(0),
+                byteArrRawData,
                 width_in,
                 height_in,
                 paletteBean,
@@ -664,6 +665,7 @@ class UsbPreviewManager(
         //
         val paletteBean = PaletteBean()
         if (byteArrYuvAppendData.isEmpty()){
+            Log.d(TAG, "buildPaletteBean: isEmpty")
             return paletteBean
         }
         if (customPseudoColorEnable) {
@@ -788,6 +790,8 @@ class UsbPreviewManager(
 //                paletteBean.colorAlarmMin = 5074
 //                paletteBean.colorAlarm14bitMax = ss
 //                paletteBean.colorAlarm14bitMin = ss
+
+        Log.d(TAG, "buildPaletteBean: $paletteBean")
         return paletteBean
     }
 
@@ -832,6 +836,7 @@ class UsbPreviewManager(
         }
         return null
     }
+
 
     private fun getHeaderTemp(){
 
