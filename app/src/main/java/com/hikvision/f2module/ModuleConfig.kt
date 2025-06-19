@@ -27,4 +27,16 @@ data class ModuleConfig(
     fun isSupportPaletteColorModule():Boolean{
         return moduleType==ModuleType.F2ModuleType.F0||moduleType==ModuleType.F2ModuleType.F2V2
     }
+
+    fun isF2V2(): Boolean{
+        return moduleType==ModuleType.F2ModuleType.F2V2
+    }
+
+    fun isVideoCode8(): Boolean{
+        return f2ModuleVideoCodingType==8
+    }
+
+    fun isVideoCode12(): Boolean{
+        return f2ModuleVideoCodingType==12
+    }
 }

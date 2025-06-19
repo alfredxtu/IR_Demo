@@ -109,6 +109,9 @@ abstract class FrameSizeInfo(
     }
 
     fun getYuvAppendEnd():Int{
+        if (getYuvAppendStart()+getYuvAppendSize()>frameLength){
+            return frameLength
+        }
         return getYuvAppendStart()+getYuvAppendSize()
     }
 

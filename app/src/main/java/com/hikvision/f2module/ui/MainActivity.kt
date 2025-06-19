@@ -761,6 +761,7 @@ class MainActivity : AppCompatActivity() {
 
 
 
+
         pseudoList.add(binding.pseudoGN)
         pseudoList.add(binding.pseudoRedHot)
         pseudoList.add(binding.pseudoWhiteHot)

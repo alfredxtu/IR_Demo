@@ -74,7 +74,7 @@ object Const {
 
     //截断的码流11
     const val F2_MODULE_VIDEO_CODING_TYPE_11_SIZE_CUT = 105016
-
+    const val F2_V2_MODULE_VIDEO_CODING_TYPE_8_SIZE = F2_MODULE_VIDEO_CODING_TYPE_8_SIZE_TJ32
 
     //------------------  F2V2 -------------------------------------------------
     const val F2_V2_MODULE_VIDEO_CODING_TYPE_12_SIZE = 203720
@@ -191,22 +191,36 @@ object Const {
         return type
     }
 
-    fun setF2V2Param(){
+    fun setF2V2Param(videoCodeType: Int=F2_MODULE_VIDEO_CODING_TYPE_8){
+        if (videoCodeType==F2_MODULE_VIDEO_CODING_TYPE_8){
+            moduleConfig=ModuleConfig(
+                modulePreviewSize=F2_MODULE_PREVIEW_SIZE,
+                modulePreviewSDKSize=F2_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
+                modulePreviewRawdataSize=F2_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
 
-        moduleConfig=ModuleConfig(
-            modulePreviewSize=F2_MODULE_PREVIEW_SIZE,
-            modulePreviewSDKSize=F2_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
-            modulePreviewRawdataSize=F2_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
+                f2ModuleFrameRate = F2_MODULE_FRAMERATE_25,
+                f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_8,
+                f2ModuleVideoCodingTypeSize = F2_V2_MODULE_VIDEO_CODING_TYPE_8_SIZE,
+                moduleIsImproveFirmware=true,
+                moduleStatusInitializedFromHead=true,
+                isStreamingNew=true,
+                moduleType = ModuleType.F2ModuleType.F2V2,
+            )
+        }else{
+            moduleConfig=ModuleConfig(
+                modulePreviewSize=F2_MODULE_PREVIEW_SIZE,
+                modulePreviewSDKSize=F2_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
+                modulePreviewRawdataSize=F2_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
 
-            f2ModuleFrameRate = F2_MODULE_FRAMERATE_25,
-            f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_12,
-            f2ModuleVideoCodingTypeSize = F2_V2_MODULE_VIDEO_CODING_TYPE_12_SIZE,
-            moduleIsImproveFirmware=true,
-            moduleStatusInitializedFromHead=true,
-            isStreamingNew=true,
-            moduleType = ModuleType.F2ModuleType.F2V2,
-        )
-
+                f2ModuleFrameRate = F2_MODULE_FRAMERATE_25,
+                f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_12,
+                f2ModuleVideoCodingTypeSize = F2_V2_MODULE_VIDEO_CODING_TYPE_12_SIZE,
+                moduleIsImproveFirmware=true,
+                moduleStatusInitializedFromHead=true,
+                isStreamingNew=true,
+                moduleType = ModuleType.F2ModuleType.F2V2,
+            )
+        }
     }
 
     fun setF0Param(){
@@ -227,7 +241,7 @@ object Const {
     }
 
 
-    fun setF23Param(buildDate:Int){
+    fun setF23Param(buildDate:Int,videoCodeType: Int=F2_MODULE_VIDEO_CODING_TYPE_8){
         when{
             buildDate<= 20231116->{
                 moduleConfig=ModuleConfig(
@@ -262,35 +276,37 @@ object Const {
             }
 
             else->{
-                moduleConfig=ModuleConfig(
-                    modulePreviewSize=F23_MODULE_PREVIEW_SIZE,
-                    modulePreviewSDKSize=F23_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
-                    modulePreviewRawdataSize=F23_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
 
-                    f2ModuleFrameRate = F2_MODULE_FRAMERATE_50,
-                    f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_8,
-                    f2ModuleVideoCodingTypeSize = F23_MODULE_VIDEO_CODING_TYPE_8_SIZE,
-                    moduleIsImproveFirmware=true,
-                    moduleStatusInitializedFromHead=true,
-                    isStreamingNew=true,
-                    moduleType = ModuleType.F2ModuleType.F23,
-                )
+                if (videoCodeType==F2_MODULE_VIDEO_CODING_TYPE_8){
+                    moduleConfig=ModuleConfig(
+                        modulePreviewSize=F23_MODULE_PREVIEW_SIZE,
+                        modulePreviewSDKSize=F23_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
+                        modulePreviewRawdataSize=F23_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
+
+                        f2ModuleFrameRate = F2_MODULE_FRAMERATE_50,
+                        f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_8,
+                        f2ModuleVideoCodingTypeSize = F23_MODULE_VIDEO_CODING_TYPE_8_SIZE,
+                        moduleIsImproveFirmware=true,
+                        moduleStatusInitializedFromHead=true,
+                        isStreamingNew=true,
+                        moduleType = ModuleType.F2ModuleType.F23,
+                    )
+                }else{
+                    moduleConfig=ModuleConfig(
+                        modulePreviewSize=F23_MODULE_PREVIEW_SIZE,
+                        modulePreviewSDKSize=F23_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
+                        modulePreviewRawdataSize=F23_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
+
+                        f2ModuleFrameRate = F2_MODULE_FRAMERATE_50,
+                        f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_12,
+                        f2ModuleVideoCodingTypeSize = F23_MODULE_VIDEO_CODING_TYPE_12_SIZE,
+                        moduleIsImproveFirmware=true,
+                        moduleStatusInitializedFromHead=true,
+                        isStreamingNew=true,
+                        moduleType = ModuleType.F2ModuleType.F23,
+                    )
+                }
             }
-            /*else->{
-                moduleConfig=ModuleConfig(
-                    modulePreviewSize=F23_MODULE_PREVIEW_SIZE,
-                    modulePreviewSDKSize=F23_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
-                    modulePreviewRawdataSize=F23_MODULE_PREVIEW_RAWDATA_SIZE_VideoCodingType12,
-
-                    f2ModuleFrameRate = F2_MODULE_FRAMERATE_50,
-                    f2ModuleVideoCodingType = F2_MODULE_VIDEO_CODING_TYPE_12,
-                    f2ModuleVideoCodingTypeSize = F23_MODULE_VIDEO_CODING_TYPE_12_SIZE,
-                    moduleIsImproveFirmware=true,
-                    moduleStatusInitializedFromHead=true,
-                    isStreamingNew=true,
-                    moduleType = ModuleType.F2ModuleType.F23,
-                )
-            }*/
         }
     }
 
@@ -345,7 +361,7 @@ object Const {
                 )
 
             }
-           /* buildDate==20240306->{
+            buildDate==20240306->{
                 moduleConfig=ModuleConfig(
                     modulePreviewSize=F2_MODULE_PREVIEW_SIZE,
                     modulePreviewSDKSize=F2_MODULE_PREVIEW_SDK_SIZE_VideoCodingType12,
@@ -359,7 +375,7 @@ object Const {
                     isStreamingNew=false,
                     moduleType = ModuleType.F2ModuleType.F2,
                 )
-            }*/
+            }
             else->{
                 moduleConfig=ModuleConfig(
                     modulePreviewSize=F2_MODULE_PREVIEW_SIZE,

@@ -252,7 +252,7 @@ class UsbPreviewManager(
         var yuv: ByteArray
         var thermalHeader:ByteArray
 
-        var paletteBean:PaletteBean
+        var paletteBean:PaletteBean=PaletteBean()
         var byteArrYuvAppendData:ByteArray= ByteArray(0)
         var byteArrRawData:ByteArray= ByteArray(0)
 
@@ -267,10 +267,11 @@ class UsbPreviewManager(
                 byteArrRawData=byteArray.copyOfRange(it.getRawDataStart(),it.getRawDataEnd())
             }
 
-            if (Const.moduleConfig.f2ModuleVideoCodingType== Const.F2_MODULE_VIDEO_CODING_TYPE_8){
+            if (Const.moduleConfig.isVideoCode8()){
                 val tempYuvInfo = IFR_INFO.USB_THERMAL_STREAM_TEMP_YUV()
                 JStructUtil.bufferToBean(tempYuvInfo, thermalHeader)
                 tempYuvInfo.ifrRealtimeTmOutcomeUploadInfo.apply {
+                    paletteBean = buildPaletteBean(byteArrYuvAppendData, fMaxTmp, fMinTmp)
                     onTempCallback.invoke(fMinTmp, fAvrTmp, fMaxTmp)
                 }
 
@@ -292,7 +293,7 @@ class UsbPreviewManager(
 
                 thermalHeader =JStructUtil.beanToBuffer(privateInfo)?:ByteArray(0)
 
-                updateFrameData(testR,testM==0,yuv,thermalHeader, PaletteBean(),byteArrRawData)
+                updateFrameData(testR,testM==0,yuv,thermalHeader, paletteBean,byteArrRawData)
                 return
             }
             val privateInfo:HCUSBCameraSDKBy.THERMAL_PRIVATE_INFO
@@ -365,6 +366,9 @@ class UsbPreviewManager(
     }
 
     private fun processRawData(byteArrRawData:ByteArray):ByteArray{
+        if (byteArrRawData.isEmpty()){
+            return ByteArray(0)
+        }
         //byteArrRawData->shortArr
         val shortArr = ShortArray(byteArrRawData.size / 2) //384*288*2=221184
         for (i in 0..shortArr.size) { //110592
@@ -488,6 +492,7 @@ class UsbPreviewManager(
             nv12=yuv
         }
 
+
         if (isSuperIR&&Const.moduleConfig.moduleType==ModuleType.F2ModuleType.F0){
 
             val paletteYUV=paletteColor(nv12,paletteBean,byteArrRawData)
@@ -500,6 +505,8 @@ class UsbPreviewManager(
                 firSize,
                 infoDataSize
             )
+
+            saveByteArray(nv12Rotate, "${LibraryProvider.getAppContext().externalCacheDir?.absolutePath}/nv12222.yuv")
             if (frameDataNew != null) {
                 thermalPlayer.updateFrameData(frameDataNew)
             }
@@ -529,6 +536,8 @@ class UsbPreviewManager(
             }
         }
 
+
+
         val infoDataSize = if (Const.moduleConfig.moduleType==ModuleType.F2ModuleType.F0) 27640 else 0
         val frameDataNew = ThermalInfoHelper.getThermalDataInfo(
             thermalHeader,
@@ -536,6 +545,8 @@ class UsbPreviewManager(
             newSize,
             infoDataSize
         )
+
+        saveByteArray(newYUV, "${LibraryProvider.getAppContext().externalCacheDir?.absolutePath}/nv12111.yuv")
         if (frameDataNew != null) {
             thermalPlayer.updateFrameData(frameDataNew)
         }
@@ -664,6 +675,18 @@ class UsbPreviewManager(
         val customPseudoColorEnable = false
         //
         val paletteBean = PaletteBean()
+
+        if (Const.moduleConfig.isVideoCode8()){
+            paletteBean.paletteMode = 1 //1标准伪彩 2自定义伪彩
+            paletteBean.pseudoColor = pseudoColor
+            paletteBean.maxTmp = maxTmp
+            paletteBean.minTmp = minTmp
+            paletteBean.ispMode = ispMode
+            paletteBean.agcMode = agcModeX
+            paletteBean.wideTempUpThreshold = upper
+            paletteBean.wideTempDownThreshold = lower
+            return paletteBean
+        }
         if (byteArrYuvAppendData.isEmpty()){
             Log.d(TAG, "buildPaletteBean: isEmpty")
             return paletteBean
