@@ -897,6 +897,10 @@ class MainActivity : AppCompatActivity() {
             clearThermometryInfo()
         }
 
+        binding.saveTempMat.setOnClickListener{
+            usbPreviewManager.saveTempMat()
+        }
+
         findViewById<Button>(R.id.capture).setOnClickListener {
             //抓图操作
             usbPreviewManager.takePhoto().picData?.let {

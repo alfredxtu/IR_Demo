@@ -20,10 +20,8 @@ import com.hik.f1module.helper.ThermalInfoHelper
 import com.hik.f2module.IFR_INFO
 import com.hik.library.LibraryProvider
 import com.hik.library.player.PicDataBean
-import com.hik.library.tool.BIOTool
 import com.hik.library.tool.ByteArrayTool
 import com.hik.library.tool.HexStringTool
-import com.hik.library.tool.LESTool
 import com.hik.library.tool.SPTool
 import com.hik.thermalplayer.ThermalPlayer
 import com.hik.tsr.TSRHelper
@@ -37,10 +35,13 @@ import com.hikvision.f2module.Const.thermometryRegionExperts4Temp
 import com.hikvision.f2module.model.FrameSizeInfoFactory
 import com.hikvision.f2module.utils.ArrayHelper
 import com.hikvision.f2module.utils.BitmapTool.saveByteArray
+import com.hikvision.f2module.utils.CsvToGrayImageConverter
 import com.hikvision.f2module.utils.GYUVTool
 import com.hikvision.f2module.utils.JStructUtil
 import com.hikvision.f2module.utils.ModuleType
 import com.hikvision.f2module.utils.ThermalPrivateInfoHelper
+import com.hikvision.f2module.utils.saveBitmap
+import com.hikvision.f2module.utils.writeBytesToCsv
 import com.louisgeek.gyuv.GYUV
 import java.io.File
 import java.nio.ByteOrder
@@ -248,6 +249,31 @@ class UsbPreviewManager(
         }, 0, 20, TimeUnit.MILLISECONDS)
     }
 
+    @Volatile
+    private var isSaveTempMat=false
+
+    private fun saveTempMat(byteArray: ByteArray){
+        if (isSaveTempMat){
+            isSaveTempMat=false
+            Thread{
+                if (Const.moduleConfig.isVideoCode8()){
+                    val path="${LibraryProvider.getAppContext().externalCacheDir?.absolutePath}/temp.csv"
+                    writeBytesToCsv(byteArray, Const.moduleConfig.modulePreviewSize.height, Const.moduleConfig.modulePreviewSize.width,path)
+                    val bitmap=CsvToGrayImageConverter().convertCsvToBitmap(File(path))
+
+                    bitmap?.let {
+                        saveBitmap(it,"${LibraryProvider.getAppContext().externalCacheDir?.absolutePath}/temp.png")
+                    }
+
+                }
+            }.start()
+        }
+    }
+
+    fun saveTempMat(){
+        isSaveTempMat=true
+    }
+
     private fun dealF2FrameInfo(byteArray: ByteArray){
         var yuv: ByteArray
         var thermalHeader:ByteArray
@@ -265,7 +291,11 @@ class UsbPreviewManager(
                 byteArrYuvAppendData=byteArray.copyOfRange(it.getYuvAppendStart(),it.getYuvAppendEnd())
                 Log.d(TAG, "invoke:getRawDataStart ${it.getRawDataStart()}  getRawDataEnd ${it.getRawDataEnd()}")
                 byteArrRawData=byteArray.copyOfRange(it.getRawDataStart(),it.getRawDataEnd())
+            }else{
+                byteArrRawData=byteArray.copyOfRange(it.getRawDataStart(),it.getRawDataEnd())
             }
+
+            saveTempMat(byteArrRawData)
 
             if (Const.moduleConfig.isVideoCode8()){
                 val tempYuvInfo = IFR_INFO.USB_THERMAL_STREAM_TEMP_YUV()
